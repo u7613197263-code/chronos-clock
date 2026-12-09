@@ -13,6 +13,40 @@
 .chip[data-state=offline] .dot{background:#8a97a3;box-shadow:none}
 .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media(max-width:480px){.forecast{grid-template-columns:repeat(3,1fr)}}
+/* ERMA VISUALS CSS — presentation only */
+.watch:not(.real) .real-only{display:none}.watch.real .legacy{display:none}
+.watch{filter:none}
+.erma-balance{transform-box:view-box;transform-origin:0 0;animation:erma-osc .5s cubic-bezier(.45,0,.55,1) infinite alternate}
+.erma-spring{transform-box:view-box;transform-origin:0 0;animation:erma-breathe .5s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes erma-osc{from{transform:rotate(-150deg)}to{transform:rotate(150deg)}}
+@keyframes erma-breathe{from{transform:rotate(-14deg) scale(.985)}to{transform:rotate(14deg) scale(1.015)}}
+@media(prefers-reduced-motion:reduce){.erma-balance,.erma-spring{animation:none!important}}
+.calm .erma-balance,.calm .erma-spring{animation:none!important}
+.erma-grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;background-size:160px 160px}
+.scene .vignette{background:radial-gradient(120% 90% at 50% 42%,transparent 38%,#03070bb8 100%),linear-gradient(0deg,#03070be6,transparent 55%)}
+.scene{filter:saturate(.82) brightness(.82)}
+.brandmark{flex-shrink:0;background:radial-gradient(circle at 35% 30%,#fff3cf,#c89a4c 45%,#5e4214 100%);color:#1a1206;border:0;box-shadow:0 2px 6px #000a,inset 0 1px 0 #fff8,inset 0 -1px 1px #0006;font-size:17px}
+.brand h1{color:#f1e3bf;text-shadow:0 1px 0 #000}
+.time{font-weight:200;color:#f3ead6;text-shadow:0 1px 0 #000,0 10px 30px #000c}
+.s{background:linear-gradient(180deg,#fff3cf,#c89a4c 60%,#7a5719);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.chip{background:linear-gradient(180deg,#1a222acc,#0a0f14d9);border:1px solid transparent;background-clip:padding-box;box-shadow:0 0 0 1px #c8ad7a40,inset 0 1px 0 #ffffff1f,0 6px 18px #0007}
+button{color:#d5d9d8;background:linear-gradient(180deg,#232b33e6,#0d1217f0);border:1px solid #c8ad7a33;box-shadow:inset 0 1px 0 #ffffff1c,inset 0 -1px 0 #0008,0 3px 10px #0007;transition:border-color .2s,color .2s;backdrop-filter:none;-webkit-backdrop-filter:none}
+button:hover{border-color:#e5c27a80}
+button[aria-pressed=true]{color:#1b1307;border-color:#f3dfae;background:linear-gradient(180deg,#f6e3b4,#d1a85c 55%,#9c7330);box-shadow:inset 0 1px 0 #fff8,inset 0 -1px 0 #5e421499,0 3px 12px #0008;font-weight:600}
+.weather{border:1px solid transparent;background:linear-gradient(160deg,#1f2a34e0,#0c1218ea 55%,#070b0ff0) padding-box,linear-gradient(135deg,#f3dfae99,#6b5a3a33 28%,#ffffff1a 55%,#c9a86a80 100%) border-box;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 30px 80px #000a,0 2px 0 #0008,inset 0 1px 0 #ffffff24,inset 0 0 0 1px #0000}
+.location h2{color:#f4ead2;letter-spacing:.01em}
+.weather-icon{filter:drop-shadow(0 3px 4px #000a)}
+.temp{color:#f6efe0;font-weight:150;text-shadow:0 2px 14px #0008}
+.metric{background:linear-gradient(180deg,#05080bcc,#11181ecc);border:1px solid #ffffff10;border-top-color:#00000080;box-shadow:inset 0 2px 6px #000a,0 1px 0 #ffffff14}
+.metric small{color:#c5b28a;letter-spacing:.14em}
+.metric b{color:#f1ece2}
+.forecast-title{color:#c5b28a}
+.hour{background:linear-gradient(180deg,#0a0f13d9,#141c23d9);border:1px solid #ffffff0d;box-shadow:inset 0 1px 4px #0009,0 1px 0 #ffffff10}
+.sun-track{background:linear-gradient(90deg,#3b4b63,#c9a35c 45%,#f0d39a 55%,#3b4b63);box-shadow:inset 0 1px 2px #000c,0 1px 0 #ffffff14}
+.sun-pointer{background:radial-gradient(circle at 35% 30%,#fff8e3,#e5c27a 55%,#8a6424);box-shadow:0 1px 3px #000c,0 0 6px #f0d39a88}
+.foot{color:#9aa6ad}
+@media(max-width:760px){.watch{width:min(100%,380px)}}
+
 </style></head>
 <body>
 <div class="scene" id="scene" data-precip="none" data-storm="false" aria-hidden="true">
@@ -42,11 +76,12 @@
 <g class="fog"><rect y="380" width="1440" height="360" fill="url(#fogGradient)"/></g>
 <path d="M0 805Q400 740 720 825T1440 785V900H0Z" fill="#10212f" opacity=".85"/>
 </svg><div class="rain" id="rain"></div><div class="snow" id="snow"></div><div class="storm"></div><div class="vignette"></div></div>
+<div class="erma-grain" id="erma-grain" aria-hidden="true"></div>
 <main class="app">
 <header class="top"><div class="brand"><div class="brandmark">◉</div><div><h1>CHRONOS</h1><div class="eyebrow">ATHENS OBSERVATORY · II</div></div></div><div class="chip" id="badge" data-state="loading"><span class="dot"></span><span id="badge-text">WEATHER CONNECTING</span></div></header>
 <div class="grid">
 <section class="clock-panel">
-<svg class="watch" viewBox="0 0 500 500" role="img" aria-label="Μηχανικό αναλογικό ρολόι με κινούμενα γρανάζια">
+<svg class="watch" id="watch" viewBox="0 0 500 500" role="img" aria-label="Αναλογικό ρολόι με δύο προσομοιωμένες σειρές γραναζιών">
 <defs>
 <radialGradient id="face"><stop stop-color="#16272d"/><stop offset=".74" stop-color="#101b23"/><stop offset="1" stop-color="#060b10"/></radialGradient>
 <linearGradient id="steel" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#596167"/><stop offset=".18" stop-color="#f0eee3"/><stop offset=".32" stop-color="#84898b"/><stop offset=".48" stop-color="#242b2d"/><stop offset=".67" stop-color="#b9bec0"/><stop offset=".83" stop-color="#474d50"/><stop offset="1" stop-color="#e1dfce"/></linearGradient>
@@ -55,27 +90,32 @@
 <linearGradient id="hand" x1="0" x2="1"><stop stop-color="#66533d"/><stop offset=".45" stop-color="#f8e9be"/><stop offset=".62" stop-color="#cba879"/><stop offset="1" stop-color="#8b6943"/></linearGradient>
 <clipPath id="dialclip"><circle cx="250" cy="250" r="187"/></clipPath>
 <filter id="shadow"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity=".75"/></filter>
+<filter id="erma-hs1" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1.8" dy="2.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".62"/></filter><filter id="erma-hs2" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="2.6" dy="3.6" stdDeviation="2" flood-color="#000" flood-opacity=".58"/></filter><filter id="erma-hs3" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="3.6" dy="5" stdDeviation="1.7" flood-color="#000" flood-opacity=".5"/></filter>
+<linearGradient id="erma-gl" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff6d8"/><stop offset=".45" stop-color="#E5C27A"/><stop offset="1" stop-color="#B68938"/></linearGradient><linearGradient id="erma-gd" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#9a7230"/><stop offset=".5" stop-color="#5E4214"/><stop offset="1" stop-color="#3a2709"/></linearGradient><linearGradient id="erma-sl" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#c7d0d9"/></linearGradient><linearGradient id="erma-sd" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#6b7683"/><stop offset="1" stop-color="#2d343c"/></linearGradient><radialGradient id="erma-cap" cx=".36" cy=".32" r=".75"><stop stop-color="#fff7dc"/><stop offset=".35" stop-color="#E5C27A"/><stop offset=".75" stop-color="#8a6424"/><stop offset="1" stop-color="#3e2b0b"/></radialGradient><radialGradient id="erma-ruby" cx=".38" cy=".35" r=".7"><stop stop-color="#FF3B6B"/><stop offset=".5" stop-color="#c8143f"/><stop offset=".85" stop-color="#A30B2E"/><stop offset="1" stop-color="#4a0414"/></radialGradient><linearGradient id="erma-rim" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff0c4"/><stop offset=".3" stop-color="#d9b264"/><stop offset=".55" stop-color="#7a5719"/><stop offset=".8" stop-color="#c79c4c"/><stop offset="1" stop-color="#4a330c"/></linearGradient><linearGradient id="erma-cock" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#eef3f7"/><stop offset=".35" stop-color="#a9b4be"/><stop offset=".7" stop-color="#5d6873"/><stop offset="1" stop-color="#2b3138"/></linearGradient><linearGradient id="erma-plaque" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#20272d"/><stop offset=".5" stop-color="#0c1014"/><stop offset="1" stop-color="#05080a"/></linearGradient>
+<g id="erma-defs"></g>
 </defs>
-<path d="M456 223H474Q484 223 484 233V267Q484 277 474 277H456Z" fill="url(#steel)" stroke="#111"/><g stroke="#343c3e" stroke-width="2"><path d="M463 232H481M463 239H481M463 246H481M463 253H481M463 260H481M463 267H481"/></g>
-<circle cx="250" cy="250" r="238" fill="#0b1014" stroke="#71878c" stroke-width="1"/><circle cx="250" cy="250" r="231" fill="url(#steel)"/><circle cx="250" cy="250" r="220" fill="#17212a" stroke="#e5d7b2" stroke-width="2"/><circle cx="250" cy="250" r="213" fill="url(#brass)"/><circle cx="250" cy="250" r="207" fill="url(#face)"/>
+<g class="legacy"><path d="M456 223H474Q484 223 484 233V267Q484 277 474 277H456Z" fill="url(#steel)" stroke="#111"/><g stroke="#343c3e" stroke-width="2"><path d="M463 232H481M463 239H481M463 246H481M463 253H481M463 260H481M463 267H481"/></g>
+<circle cx="250" cy="250" r="238" fill="#0b1014" stroke="#71878c" stroke-width="1"/><circle cx="250" cy="250" r="231" fill="url(#steel)"/><circle cx="250" cy="250" r="220" fill="#17212a" stroke="#e5d7b2" stroke-width="2"/><circle cx="250" cy="250" r="213" fill="url(#brass)"/><circle cx="250" cy="250" r="207" fill="url(#face)"/></g>
+<image id="erma-ls" class="real-only" x="-50" y="-40" width="600" height="620" preserveAspectRatio="none"/><image id="erma-l0" class="real-only" x="0" y="0" width="520" height="500" preserveAspectRatio="none"/>
 <g clip-path="url(#dialclip)">
-<path d="M60 270Q250 92 440 280L450 490H60Z" fill="#101d22" stroke="#b89964" stroke-opacity=".33"/>
+<path class="legacy" d="M60 270Q250 92 440 280L450 490H60Z" fill="#101d22" stroke="#b89964" stroke-opacity=".33"/>
 <g id="gears"></g>
-<path d="M76 174Q159 161 188 230L219 285Q250 306 296 292L415 260 426 289 317 332Q245 355 201 326L160 260Q132 215 78 213Z" fill="url(#steel)" stroke="#b5bfc0" stroke-width="1.2" opacity=".82" filter="url(#shadow)"/>
-<path d="M76 174Q159 161 188 230L219 285Q250 306 296 292L415 260" stroke="#e4e6d9" stroke-opacity=".55" fill="none" stroke-width="2"/>
-<g fill="#283a42" stroke="#b0bfc0" stroke-width="1.3"><circle cx="109" cy="193" r="6"/><path d="M105 193H113"/><circle cx="215" cy="302" r="6"/><path d="M211 302H219"/><circle cx="392" cy="282" r="6"/><path d="M388 282H396"/></g>
-<g transform="translate(327 344)"><circle r="47" fill="#08151b" stroke="#d4b87b" stroke-width="3"/><g id="balance-wheel"></g><circle r="5" fill="#b4576b" stroke="#f6c39c" stroke-width="1.2"/></g>
-<circle cx="250" cy="250" r="187" fill="url(#crystal)"/>
+<path class="legacy" d="M76 174Q159 161 188 230L219 285Q250 306 296 292L415 260 426 289 317 332Q245 355 201 326L160 260Q132 215 78 213Z" fill="url(#steel)" stroke="#b5bfc0" stroke-width="1.2" opacity=".82" filter="url(#shadow)"/>
+<path class="legacy" d="M76 174Q159 161 188 230L219 285Q250 306 296 292L415 260" stroke="#e4e6d9" stroke-opacity=".55" fill="none" stroke-width="2"/>
+<g class="legacy" fill="#283a42" stroke="#b0bfc0" stroke-width="1.3"><circle cx="109" cy="193" r="6"/><path d="M105 193H113"/><circle cx="215" cy="302" r="6"/><path d="M211 302H219"/><circle cx="392" cy="282" r="6"/><path d="M388 282H396"/></g>
+<image id="erma-l2" class="real-only" x="0" y="0" width="500" height="500" preserveAspectRatio="none"/>
+<g transform="translate(327 344)"><g class="legacy"><circle r="47" fill="#08151b" stroke="#d4b87b" stroke-width="3"/><g id="balance-wheel"></g><circle r="5" fill="#b4576b" stroke="#f6c39c" stroke-width="1.2"/></g>
+<g class="real-only"><circle r="41" cx="2.2" cy="3" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="5"/><g class="erma-balance"><circle r="39" fill="none" stroke="url(#erma-rim)" stroke-width="4.4"/><circle r="41.1" fill="none" stroke="#fff3cf" stroke-opacity=".35" stroke-width=".5"/><circle r="36.8" fill="none" stroke="#2c1e06" stroke-opacity=".7" stroke-width=".5"/><g fill="url(#erma-rim)" stroke="#3b2a0e" stroke-width=".35"><path d="M-2.2 -6 -1.6 -37H1.6L2.2 -6Z"/><path d="M-2.2 -6 -1.6 -37H1.6L2.2 -6Z" transform="rotate(120)"/><path d="M-2.2 -6 -1.6 -37H1.6L2.2 -6Z" transform="rotate(240)"/></g><g transform="rotate(0)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(30)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(60)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(90)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(120)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(150)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(180)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(210)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(240)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(270)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(300)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><g transform="rotate(330)"><circle cx="0" cy="-40.2" r="1.9" fill="url(#erma-cap)" stroke="#2a1d06" stroke-width=".3"/><path d="M-1.4 -40.2H1.4" stroke="#3a2808" stroke-width=".45"/></g><circle r="6.5" fill="url(#erma-cap)" stroke="#2c1e06" stroke-width=".4"/></g><path class="erma-spring" d="M5.50 0.00 L5.53 0.48 L5.51 0.97 L5.46 1.46 L5.35 1.95 L5.21 2.43 L5.02 2.89 L4.79 3.35 L4.52 3.78 L4.21 4.20 L3.86 4.59 L3.47 4.95 L3.05 5.27 L2.60 5.56 L2.13 5.81 L1.62 6.02 L1.10 6.19 L0.56 6.31 L0.01 6.39 L-0.55 6.41 L-1.11 6.39 L-1.68 6.32 L-2.24 6.19 L-2.79 6.02 L-3.33 5.79 L-3.85 5.52 L-4.34 5.21 L-4.82 4.84 L-5.26 4.44 L-5.66 3.99 L-6.03 3.51 L-6.36 2.99 L-6.64 2.44 L-6.88 1.87 L-7.06 1.27 L-7.19 0.65 L-7.27 0.03 L-7.30 -0.61 L-7.26 -1.25 L-7.18 -1.89 L-7.03 -2.53 L-6.83 -3.15 L-6.57 -3.76 L-6.26 -4.34 L-5.90 -4.90 L-5.48 -5.43 L-5.02 -5.93 L-4.51 -6.38 L-3.96 -6.79 L-3.38 -7.16 L-2.76 -7.47 L-2.11 -7.73 L-1.44 -7.93 L-0.75 -8.08 L-0.04 -8.16 L0.67 -8.18 L1.39 -8.14 L2.10 -8.04 L2.81 -7.87 L3.51 -7.64 L4.18 -7.35 L4.83 -7.00 L5.46 -6.59 L6.04 -6.12 L6.59 -5.60 L7.09 -5.04 L7.55 -4.43 L7.95 -3.77 L8.29 -3.08 L8.58 -2.36 L8.80 -1.62 L8.96 -0.85 L9.05 -0.07 L9.07 0.73 L9.02 1.52 L8.90 2.31 L8.71 3.09 L8.45 3.86 L8.13 4.61 L7.74 5.32 L7.28 6.01 L6.76 6.65 L6.19 7.26 L5.56 7.81 L4.89 8.30 L4.17 8.74 L3.41 9.12 L2.62 9.43 L1.79 9.67 L0.95 9.84 L0.09 9.93 L-0.78 9.95 L-1.65 9.89 L-2.52 9.76 L-3.37 9.55 L-4.21 9.27 L-5.03 8.91 L-5.81 8.48 L-6.56 7.98 L-7.26 7.41 L-7.92 6.78 L-8.52 6.09 L-9.06 5.36 L-9.54 4.57 L-9.94 3.74 L-10.28 2.87 L-10.54 1.97 L-10.72 1.05 L-10.82 0.12 L-10.84 -0.83 L-10.77 -1.78 L-10.62 -2.72 L-10.39 -3.65 L-10.08 -4.56 L-9.69 -5.45 L-9.22 -6.30 L-8.67 -7.11 L-8.06 -7.87 L-7.37 -8.58 L-6.63 -9.23 L-5.82 -9.81 L-4.97 -10.33 L-4.07 -10.77 L-3.13 -11.13 L-2.16 -11.40 L-1.16 -11.60 L-0.15 -11.70 L0.87 -11.72 L1.90 -11.65 L2.92 -11.49 L3.92 -11.24 L4.91 -10.90 L5.86 -10.47 L6.78 -9.96 L7.65 -9.37 L8.47 -8.71 L9.24 -7.97 L9.93 -7.16 L10.56 -6.30 L11.11 -5.37 L11.59 -4.40 L11.97 -3.39 L12.27 -2.35 L12.48 -1.27 L12.59 -0.18 L12.61 0.92 L12.53 2.02 L12.35 3.11 L12.08 4.19 L11.72 5.25 L11.26 6.27 L10.71 7.26 L10.07 8.19 L9.36 9.07 L8.57 9.89 L7.70 10.64 L6.77 11.31 L5.78 11.90 L4.74 12.41 L3.66 12.82 L2.54 13.14 L1.39 13.36 L0.22 13.48 L-0.96 13.49 L-2.14 13.41 L-3.31 13.22 L-4.46 12.93 L-5.59 12.53 L-6.68 12.04 L-7.73 11.46 L-8.73 10.78 L-9.67 10.01 L-10.54 9.16 L-11.34 8.24 L-12.06 7.25 L-12.69 6.19 L-13.23 5.08 L-13.66 3.92 L-14.00 2.73 L-14.24 1.50 L-14.36 0.26 L-14.38 -0.99 L-14.29 -2.25 L-14.08 -3.50 L-13.77 -4.73 L-13.35 -5.93 L-12.83 -7.09 L-12.21 -8.21 L-11.48 -9.27 L-10.67 -10.27 L-9.77 -11.20 L-8.78 -12.04 L-7.73 -12.80 L-6.60 -13.47 L-5.42 -14.04 L-4.20 -14.51 L-2.93 -14.87 L-1.63 -15.11 L-0.30 -15.25 L1.03 -15.27 L2.36 -15.17 L3.68 -14.95 L4.99 -14.62 L6.26 -14.18 L7.49 -13.62 L8.68 -12.96 L9.81 -12.19 L10.86 -11.33 L11.85 -10.37 L12.74 -9.33 L13.55 -8.21 L14.26 -7.02 L14.86 -5.77 L15.35 -4.47 L15.73 -3.13 L15.99 -1.75 L16.13 -0.35 L16.15 1.06 L16.05 2.47 L15.82 3.87 L15.47 5.24 L15.00 6.59 L14.41 7.90 L13.71 9.15 L12.90 10.34 L11.99 11.46 L10.98 12.49 L9.88 13.44 L8.70 14.29 L7.44 15.04 L6.12 15.67 L4.75 16.20 L3.33 16.60 L1.88 16.87 L0.40 17.02 L-1.08 17.04 L-2.57 16.93 L-4.05 16.69 L-5.50 16.32 L-6.92 15.82 L-8.29 15.20 L-9.61 14.47 L-10.87 13.61 L-12.04 12.65 L-13.14 11.59 L-14.14 10.43 L-15.03 9.18 L-15.82 7.86 L-16.49 6.47 L-17.04 5.03 L-17.46 3.53 L-17.75 2.01 L-17.90 0.46 L-17.93 -1.11 L-17.81 -2.67 L-17.56 -4.22 L-17.17 -5.75 L-16.65 -7.24 L-16.00 -8.69 L-15.22 -10.08 L-14.33 -11.39 L-13.32 -12.63 L-12.20 -13.78 L-10.98 -14.83 L-9.67 -15.77 L-8.29 -16.60 L-6.83 -17.30 L-5.31 -17.88 L-3.74 -18.32 L-2.14 -18.63 L-0.51 -18.79 L1.13 -18.81 L2.77 -18.69 L4.40 -18.43 L6.00 -18.02 L7.57 -17.48 L9.08 -16.79 L10.54 -15.98 L11.92 -15.04 L13.22 -13.98 L14.42 -12.81 L15.52 -11.54 L16.51 -10.17 L17.37 -8.71 L18.11 -7.19 L18.72 -5.60 L19.18 -3.96 L19.50 -2.28 L19.68 -0.57 L19.70 1.15 L19.57 2.86 L19.30 4.57 L18.87 6.25 L18.30 7.89 L17.59 9.47 L16.74 10.99 L15.76 12.44 L14.65 13.80 L13.43 15.06 L12.10 16.21 L10.66 17.24 L9.14 18.15 L7.55 18.92 L5.89 19.56 L4.17 20.04 L2.42 20.38 L0.63 20.56 L-1.16 20.59 L-2.95 20.46 L-4.74 20.17 L-6.49 19.73 L-8.20 19.13 L-9.86 18.39 L-11.45 17.50 L-12.96 16.48 L-14.38 15.32 L-15.70 14.05 L-16.90 12.66 L-17.98 11.16 L-18.92 9.58 L-19.73 7.91 L-20.39 6.18 L-20.90 4.39 L-21.25 2.56 L-21.45 0.70 L-21.47 -1.17 L-21.34 -3.04 L-21.04 -4.90 L-20.58 -6.73 L-19.96 -8.51 L-19.19 -10.24 L-18.27 -11.90 L-17.20 -13.48 L-16.00 -14.96 L-14.67 -16.33 L-13.22 -17.58 L-11.66 -18.71 L-10.01 -19.70 L-8.28 -20.54 L-6.47 -21.23 L-4.61 -21.76 L-2.71 -22.13 L-0.77 -22.33 L1.18 -22.36 L3.13 -22.22 L5.06 -21.91 L6.97 -21.44 L8.82 -20.79 L10.62 -19.99 L12.35 -19.03 L13.99 -17.92 L15.53 -16.67 L16.96 -15.29 L18.27 -13.79 L19.44 -12.17 L20.47 -10.45 L21.35 -8.65 L22.07 -6.77 L22.62 -4.84 L23.00 -2.86 L23.21 -0.84 L23.25 1.18 L23.11 3.21 L22.79 5.22 L22.29 7.20 L21.63 9.13 L20.79 11.00 L19.80 12.80 L18.65 14.50 L17.35 16.10 L15.92 17.59 L14.35 18.95 L12.68 20.17 L10.89 21.24 L9.02 22.15 L7.07 22.90 L5.06 23.48 L3.01 23.88 L0.92 24.10 L-1.18 24.14 L-3.29 23.99 L-5.37 23.66 L-7.43 23.15 L-9.44 22.46 L-11.38 21.60 L-13.24 20.57 L-15.01 19.37 L-16.67 18.03 L-18.22 16.54 L-19.63 14.92 L-20.89 13.19 L-22.01 11.34 L-22.96 9.40 L-23.73 7.38 L-24.33 5.30 L-24.75 3.16 L-24.98 1.00 L-25.02 -1.18 L-24.87 -3.36 L-24.54 -5.53 L-24.01 -7.66 L-23.30 -9.74 L-22.40 -11.75 L-21.34 -13.68 L-20.10 -15.52 L-18.71 -17.24 L-17.17 -18.84 L-15.50 -20.31 L-13.70 -21.62 L-11.79 -22.77 L-9.78 -23.76 L-7.69 -24.57 L-5.53 -25.19 L-3.32 -25.63 L-1.08 -25.87 L1.18 -25.91 L3.43 -25.76 L5.68 -25.41 L7.88 -24.87 L10.03 -24.13 L12.12 -23.21 L14.12 -22.11 L16.02 -20.83 L17.81 -19.40 L19.47 -17.81 L20.98 -16.07 L22.34 -14.21 L23.54 -12.24 L24.56 -10.16 L25.40 -8.00 L26.05 -5.77 L26.50 -3.48 L26.75 -1.17 L26.80 1.17 L26.64 3.50 L26.29 5.82 L25.73 8.10 L24.97 10.33 L24.02 12.49 L22.88 14.56 L21.57 16.52 L20.08 18.37 L18.44 20.09 L16.65 21.65 L14.73 23.06 L12.69 24.30 L10.54 25.36 L8.31 26.23 L6.01 26.90 L3.65 27.37 L1.26 27.63 L-1.16 27.69 L-3.57 27.53 L-5.96 27.16 L-8.32 26.59 L-10.62 25.81 L-12.85 24.83 L-14.99 23.66 L-17.02 22.30 L-18.93 20.77 L-20.70 19.08 L-22.33 17.23 L-23.78 15.25 L-25.06 13.15 L-26.16 10.93 L-27.06 8.63 L-27.75 6.25 L-28.24 3.82 L-28.52 1.35 L-28.57 -1.14 L-28.42 -3.63 L-28.04 -6.10 L-27.45 -8.53 L-26.65 -10.91 L-25.64 -13.21 L-24.43 -15.42 L-23.04 -17.52 L-21.46 -19.49 L-19.72 -21.32 L-17.82 -23.00 L-15.77 -24.50 L-13.60 -25.82 L-11.32 -26.96 L-8.95 -27.89 L-6.50 -28.61 L-3.99 -29.11 L-1.44 -29.40 L1.12 -29.46 L3.69 -29.30 L6.24 -28.92 L8.75 -28.31 L11.20 -27.49 L13.57 -26.45 L15.85 -25.21 L18.01 -23.78 L20.05 -22.16 L21.93 -20.36 L23.66 -18.40 L25.22 -16.30 L26.58 -14.07 L27.75 -11.72 L28.71 -9.27 L29.46 -6.75 L29.98 -4.16 L30.28 -1.54 L30.35 1.10 L30.19 3.75 L29.80 6.37 L29.17 8.96 L28.33 11.48 L27.27 13.92 L25.99 16.27 L24.52 18.50 L22.85 20.60 L21.00 22.55 L18.99 24.33 L16.83 25.93 L14.53 27.34 L12.11 28.55 L9.60 29.54" fill="none" stroke="#2f56b8" stroke-width=".42" stroke-opacity=".9"/><path d="M-4 -3 C-20 10 -30 34 -33 50 L-22 54 C-17 38 -8 16 4 4Z" fill="#000" fill-opacity=".45" transform="translate(2.5 3.5)"/><path d="M-4 -3 C-20 10 -30 34 -33 50 L-22 54 C-17 38 -8 16 4 4Z" fill="url(#erma-cock)" stroke="#1d2328" stroke-width=".5"/><path d="M-4.6 -2 C-20 11 -29.5 34 -32.4 49" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/><circle r="8.2" fill="url(#erma-cock)" stroke="#1d2328" stroke-width=".5"/><circle r="5.6" fill="url(#erma-cap)" stroke="#3b2a0e" stroke-width=".4"/><circle r="3.4" fill="url(#erma-ruby)"/><ellipse cx="-1.3" cy="-1.4" rx=".8" ry=".45" fill="#fff" transform="rotate(-40 -1.3 -1.4)"/><circle r=".9" fill="#2a0008"/><path d="M5 -6 L22 -24" stroke="url(#erma-cock)" stroke-width="2.2" stroke-linecap="round"/><circle cx="-27.5" cy="51.5" r="3.4" fill="#1e3c95" stroke="#0a1435" stroke-width=".5"/><path d="M-30 51.5H-25" stroke="#050a1a" stroke-width=".8" transform="rotate(35 -27.5 51.5)"/></g></g>
+<circle class="legacy" cx="250" cy="250" r="187" fill="url(#crystal)"/>
 </g>
-<circle cx="250" cy="250" r="188" fill="none" stroke="#b59868" stroke-width="1.5"/>
-<g id="dial-ticks"></g><g id="dial-numbers"></g>
-<path d="M199 119Q250 104 301 119V146Q250 138 199 146Z" fill="#142128" opacity=".93"/><text x="250" y="130" text-anchor="middle" fill="#e7d6b1" font-size="12" letter-spacing="3" font-family="Georgia,serif">CHRONOS</text><text x="250" y="141" text-anchor="middle" fill="#93a6ae" font-size="6.8" letter-spacing="1.5">SKELETON · ATHENS</text>
-<g filter="url(#shadow)" id="hour"><path d="M244 262 242 204 250 146 258 204 256 262Z" fill="url(#hand)" stroke="#efdbb1" stroke-width=".8"/><path d="M250 158V236" stroke="#f5f0d7" stroke-width="2"/></g>
-<g filter="url(#shadow)" id="minute"><path d="M246 266 245 126 250 83 255 126 254 266Z" fill="url(#hand)" stroke="#efdbb1" stroke-width=".8"/><path d="M250 99V238" stroke="#e6e6c6" stroke-width="1.3"/></g>
-<g id="second" filter="url(#shadow)"><path d="M250 67V284" stroke="#c45b42" stroke-width="2.1"/><circle cx="250" cy="283" r="5" fill="none" stroke="#c45b42" stroke-width="2"/></g>
-<circle cx="250" cy="250" r="10" fill="url(#brass)" stroke="#23272b" stroke-width="2"/><circle cx="250" cy="250" r="3" fill="#d2c49b"/>
-<path d="M63 180Q120 44 260 44Q320 44 365 77L113 258Q81 236 63 180Z" fill="#e2f5ff" opacity=".055" pointer-events="none"/>
-<circle cx="250" cy="250" r="206" fill="none" stroke="#d3e5e9" stroke-opacity=".19" stroke-width="2"/>
+<circle class="legacy" cx="250" cy="250" r="188" fill="none" stroke="#b59868" stroke-width="1.5"/>
+<g id="dial-ticks" class="legacy"></g><g id="dial-numbers" class="legacy"></g>
+<path d="M199 119Q250 104 301 119V146Q250 138 199 146Z" transform="translate(1.6 2.4)" fill="#000" opacity=".5"/><path d="M199 119Q250 104 301 119V146Q250 138 199 146Z" fill="url(#erma-plaque)" stroke="url(#erma-rim)" stroke-width="1.1"/><path d="M200.5 119.8Q250 105.4 299.5 119.8" fill="none" stroke="#fff6dc" stroke-opacity=".45" stroke-width=".5"/><text x="250" y="130.6" text-anchor="middle" fill="#000" fill-opacity=".6" font-size="12" letter-spacing="3" font-family="Georgia,serif">CHRONOS</text><text x="250" y="130" text-anchor="middle" fill="url(#erma-gl)" font-size="12" letter-spacing="3" font-family="Georgia,serif">CHRONOS</text><text x="250" y="141" text-anchor="middle" fill="#a9b7bf" font-size="5.6" letter-spacing="1.1">SKELETON · ATHENS</text>
+<g filter="url(#erma-hs1)"><g id="hour"><path d="M250 150 258.2 214 254.6 249 250 250Z" fill="url(#erma-gd)"/><path d="M250 150 241.8 214 245.4 249 250 250Z" fill="url(#erma-gd)"/><path id="erma-hl-hour" d="M250 150 241.8 214 245.4 249 250 250Z" fill="url(#erma-gl)"/><path id="erma-hr-hour" d="M250 150 258.2 214 254.6 249 250 250Z" fill="url(#erma-gl)"/><path d="M250 150 258.2 214 254.6 249 245.4 249 241.8 214Z" fill="none" stroke="#3b2a0e" stroke-width=".45"/><path d="M250 151V249" stroke="#fff6dc" stroke-opacity=".8" stroke-width=".5"/><path d="M250 166 253.6 212 251.4 236H248.6L246.4 212Z" fill="#e6efd3" stroke="#6b5122" stroke-width=".5"/><path d="M247 250 246 268Q250 271 254 268L253 250Z" fill="url(#erma-gd)" stroke="#3b2a0e" stroke-width=".4"/></g></g><g filter="url(#erma-hs2)"><g id="minute"><path d="M250 74 256.4 200 253.6 249 250 250Z" fill="url(#erma-gd)"/><path d="M250 74 243.6 200 246.4 249 250 250Z" fill="url(#erma-gd)"/><path id="erma-hl-minute" d="M250 74 243.6 200 246.4 249 250 250Z" fill="url(#erma-gl)"/><path id="erma-hr-minute" d="M250 74 256.4 200 253.6 249 250 250Z" fill="url(#erma-gl)"/><path d="M250 74 256.4 200 253.6 249 246.4 249 243.6 200Z" fill="none" stroke="#3b2a0e" stroke-width=".45"/><path d="M250 75V249" stroke="#fff6dc" stroke-opacity=".8" stroke-width=".45"/><path d="M250 92 252.6 198 251.2 232H248.8L247.4 198Z" fill="#e6efd3" stroke="#6b5122" stroke-width=".45"/><path d="M247.6 250 247 274Q250 277 253 274L252.4 250Z" fill="url(#erma-gd)" stroke="#3b2a0e" stroke-width=".4"/></g></g><g filter="url(#erma-hs3)"><g id="second"><path d="M250 66 251.1 250 249 250Z" fill="url(#erma-sd)"/><path d="M250 66 249 250H250Z" fill="url(#erma-sd)"/><path id="erma-hl-second" d="M250 66 249 250H250Z" fill="url(#erma-sl)"/><path id="erma-hr-second" d="M250 66 251.1 250 250 250Z" fill="url(#erma-sl)"/><path d="M250 66 250.8 84H249.2Z" fill="#c4283f"/><path d="M248.9 250 248.4 282H251.6L251.1 250Z" fill="url(#erma-sd)"/><circle cx="250" cy="286" r="4.6" fill="url(#erma-sd)" stroke="#20262c" stroke-width=".4"/><circle cx="250" cy="286" r="2.4" fill="#c4283f"/><circle cx="250" cy="250" r="5.2" fill="url(#erma-sd)" stroke="#20262c" stroke-width=".4"/></g></g>
+<circle cx="250" cy="250" r="7.4" fill="#000" opacity=".45" transform="translate(1.6 2.2)"/><circle cx="250" cy="250" r="7.4" fill="url(#erma-cap)" stroke="#2c1e06" stroke-width=".5"/><circle cx="250" cy="250" r="4.2" fill="url(#erma-cap)" stroke="#5b4214" stroke-width=".35"/><circle cx="250" cy="250" r="1.5" fill="url(#erma-ruby)"/><ellipse cx="248.2" cy="247.9" rx="1.6" ry=".8" fill="#fff" opacity=".8" transform="rotate(-40 248.2 247.9)"/>
+<g class="legacy"><path d="M63 180Q120 44 260 44Q320 44 365 77L113 258Q81 236 63 180Z" fill="#e2f5ff" opacity=".055" pointer-events="none"/>
+<circle cx="250" cy="250" r="206" fill="none" stroke="#d3e5e9" stroke-opacity=".19" stroke-width="2"/></g>
+<image id="erma-l3" class="real-only" x="0" y="0" width="500" height="500" preserveAspectRatio="none" pointer-events="none"/>
 </svg>
 <div class="time"><span id="hm">--:--</span><span id="ss" class="s">--</span></div><div id="date" class="date">—</div><p class="visually-hidden" id="announcer" aria-live="polite"></p>
 <div class="control"><button data-zone="Europe/Athens" aria-pressed="true">Αθήνα</button><button data-zone="local" aria-pressed="false">Τοπική</button><button data-zone="UTC" aria-pressed="false">UTC</button><button id="sweep" aria-pressed="true">Ομαλή κίνηση</button><button id="calm" aria-pressed="false">Ήρεμη κίνηση</button></div>
@@ -102,20 +142,251 @@ for(let i=0;i<8;i++)svg("rect",{x:5+i*18,y:27,width:6,height:37,fill:"url(#glass
 city($("near-city"),755,70,1.08);
 for(const [id,n] of [["rain",75],["snow",50]])for(let i=0;i<n;i++){let p=document.createElement("i");p.style.setProperty("--x",rand()*110+"%");p.style.setProperty("--y",rand()*100+"%");p.style.setProperty("--l",(id==="rain"?14+rand()*38:2+rand()*4)+"px");p.style.setProperty("--d",(-rand()*9)+"s");$(id).append(p)}
 function gear(parent,x,y,r,teeth,speed,reverse=false){let outer=svg("g",{transform:`translate(${x} ${y})`},parent);let g=svg("g",{class:"gear"+(reverse?" reverse":""),style:`--speed:${speed}s`},outer);let pts=[];for(let i=0;i<teeth*4;i++){let a=i*Math.PI*2/(teeth*4),rr=r*(i%4===0||i%4===3?.92:1);pts.push((Math.cos(a)*rr).toFixed(2)+","+(Math.sin(a)*rr).toFixed(2))}svg("polygon",{points:pts.join(" "),fill:"url(#brass)",stroke:"#caa663","stroke-width":.65},g);svg("circle",{r:r*.73,fill:"#11232a",stroke:"#e3c38e","stroke-width":1.1},g);for(let i=0;i<5;i++){let a=i*72;svg("rect",{x:-r*.06,y:-r*.7,width:r*.12,height:r*.7,rx:r*.035,fill:"url(#brass)",transform:`rotate(${a})`},g)}svg("circle",{r:r*.25,fill:"url(#brass)",stroke:"#e8c78b"},g);svg("circle",{r:r*.07,fill:"#362531"},g)}
-gear($("gears"),163,157,65,28,40);gear($("gears"),266,170,45,20,27,true);gear($("gears"),350,205,58,25,34);gear($("gears"),129,314,58,25,34,true);gear($("gears"),212,375,45,20,27);gear($("gears"),254,295,36,16,22,true);gear($("balance-wheel"),0,0,40,25,2.4);
+/* MESH START */
+// Two independent educational trains. The balance wheel and clock hands are not driven by them.
+const moduleSize=4, alpha=Math.PI/9, TAU=2*Math.PI;
+function profile(z){
+ const p=moduleSize*z/2, base=p*Math.cos(alpha), root=p-moduleSize*1.25, tip=p+moduleSize;
+ const involute=t=>Math.tan(t)-t, halfAtPitch=.45*Math.PI/z;
+ const flank=r=>halfAtPitch+involute(alpha)-involute(Math.acos(base/Math.max(r,base)));
+ const outline=[], start=Math.max(root,base);
+ for(let i=0;i<z;i++){
+  const a=i*TAU/z;
+  const point=(r,t)=>outline.push([+(r*Math.cos(a+t)).toFixed(4),+(r*Math.sin(a+t)).toFixed(4)]);
+  point(root,-flank(start));
+  for(let k=0;k<=8;k++){const r=start+(tip-start)*k/8; point(r,-flank(r))}
+  point(tip,0);
+  for(let k=8;k>=0;k--){const r=start+(tip-start)*k/8; point(r,flank(r))}
+  point(root,flank(start));
+  point(root,Math.PI/z);
+ }
+ return outline;
+}
+const trains=[
+ [{x:149,y:155,z:28,phase:.1,omega:TAU/40},{z:20,axis:10},{z:25,axis:18}],
+ [{x:129,y:305,z:25,phase:.1,omega:-TAU/34},{z:20,axis:38},{z:18,axis:-50}]
+];
+for(const train of trains){
+ for(let i=1;i<train.length;i++){
+  const a=train[i-1], b=train[i], beta=b.axis*Math.PI/180, distance=moduleSize*(a.z+b.z)/2;
+  b.x=a.x+distance*Math.cos(beta);b.y=a.y+distance*Math.sin(beta);
+  b.omega=-a.omega*a.z/b.z;
+  b.phase=beta+Math.PI+Math.PI/b.z-(a.phase-beta)*a.z/b.z;
+ }
+}
+const pose=(gear,seconds)=>gear.phase+gear.omega*seconds;
+function drawTrain(){
+ return trains.flat().map(g=>{
+  const r=moduleSize*g.z/2;
+  const group=svg("g",{transform:`translate(${g.x} ${g.y})`},$("gears"));
+  const rotor=svg("g",{"data-mesh-teeth":g.z,transform:`rotate(${g.phase*180/Math.PI})`},group);
+  svg("polygon",{points:profile(g.z).map(p=>p.join(",")).join(" "),fill:"url(#brass)",stroke:"#caa663","stroke-width":.28},rotor);
+  svg("circle",{r:r*.73,fill:"#11232a",stroke:"#e3c38e","stroke-width":1.1},rotor);
+  for(let j=0;j<5;j++)svg("rect",{x:-r*.06,y:-r*.7,width:r*.12,height:r*.7,rx:r*.035,fill:"url(#brass)",transform:`rotate(${j*72})`},rotor);
+  svg("circle",{r:r*.25,fill:"url(#brass)",stroke:"#e8c78b"},rotor);
+  svg("circle",{r:r*.07,fill:"#362531"},rotor);
+  return [g,rotor];
+ });
+}
+const rotors=drawTrain(), stopTrain=typeof matchMedia==="function"?matchMedia("(prefers-reduced-motion: reduce)"):null;
+let trainTime=0,lastTrainFrame=null;
+function renderTrain(frame,paused){
+ const previous=lastTrainFrame;
+ lastTrainFrame=frame;
+ if (paused||stopTrain?.matches||previous===null) return;
+ trainTime+=(frame-previous)/1000;
+ for(const [g,e] of rotors)e.setAttribute("transform",`rotate(${(pose(g,trainTime)*180/Math.PI)%360})`);
+}
+/* MESH END */
+gear($("balance-wheel"),0,0,40,25,2.4);
 for(let i=0;i<60;i++){let major=i%5===0;svg("line",{x1:250,y1:48,x2:250,y2:major?63:55,stroke:major?"#f0dfb8":"#8c9b9f","stroke-width":major?2.7:1,transform:`rotate(${i*6} 250 250)`},$("dial-ticks"))}
 for(let i=1;i<=12;i++){let a=i*Math.PI/6;let n=svg("text",{x:250+174*Math.sin(a),y:256-174*Math.cos(a),"text-anchor":"middle",fill:"#e8dbbd","font-size":i%3===0?19:14,"font-family":"Georgia,serif"},$("dial-numbers"));n.textContent=i}
 let zone="Europe/Athens",smooth=true,tf,df,lastText="",lastEpoch=-1,lastMinute="",parts=null;
 function setZone(z){zone=z;const opt=z==="local"?{}:{timeZone:z};tf=new Intl.DateTimeFormat("en-GB",{...opt,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});df=new Intl.DateTimeFormat("el-GR",{...opt,weekday:"long",day:"numeric",month:"long",year:"numeric"});document.querySelectorAll("[data-zone]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.zone===z)));lastText="";lastEpoch=-1;render(new Date())}
 function render(now){const epoch=Math.floor(now.getTime()/1000);if(epoch!==lastEpoch){parts=Object.fromEntries(tf.formatToParts(now).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));lastEpoch=epoch}const p=parts;const h=+p.hour,m=+p.minute,s=+p.second+(smooth?now.getMilliseconds()/1000:0),key=p.hour+p.minute+p.second;if(key!==lastText){$("hm").textContent=p.hour+":"+p.minute;$("ss").textContent=p.second;$("date").textContent=df.format(now);lastText=key}const minKey=p.hour+":"+p.minute;if(minKey!==lastMinute){$("announcer").textContent="Η ώρα είναι "+minKey;lastMinute=minKey}for(const [id,a] of [["hour",(h%12)*30+m/2+s/120],["minute",m*6+s/10],["second",s*6]])$(id).setAttribute("transform",`rotate(${a} 250 250)`)}
-document.querySelectorAll("[data-zone]").forEach(b=>b.addEventListener("click",()=>setZone(b.dataset.zone)));let calm=false,prevSmooth=true;function syncMotion(){document.documentElement.classList.toggle("calm",calm);$("calm").setAttribute("aria-pressed",String(calm));$("sweep").setAttribute("aria-pressed",String(smooth));try{localStorage.setItem("chronos-calm",calm?"1":"0")}catch{}}function toggleCalm(){if(!calm){prevSmooth=smooth;calm=true;smooth=false}else{calm=false;smooth=prevSmooth}syncMotion()}function toggleSweep(){smooth=!smooth;if(smooth)calm=false;syncMotion()}$("sweep").addEventListener("click",toggleSweep);$("calm").addEventListener("click",toggleCalm);try{const saved=localStorage.getItem("chronos-calm");calm=saved==="1"||(saved===null&&typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch{}if(calm)smooth=false;syncMotion();setZone(zone);function loop(){render(new Date());requestAnimationFrame(loop)}requestAnimationFrame(loop);
+document.querySelectorAll("[data-zone]").forEach(b=>b.addEventListener("click",()=>setZone(b.dataset.zone)));let calm=false,prevSmooth=true;function syncMotion(){document.documentElement.classList.toggle("calm",calm);$("calm").setAttribute("aria-pressed",String(calm));$("sweep").setAttribute("aria-pressed",String(smooth));try{localStorage.setItem("chronos-calm",calm?"1":"0")}catch{}}function toggleCalm(){if(!calm){prevSmooth=smooth;calm=true;smooth=false}else{calm=false;smooth=prevSmooth}syncMotion()}function toggleSweep(){smooth=!smooth;if(smooth)calm=false;syncMotion()}$("sweep").addEventListener("click",toggleSweep);$("calm").addEventListener("click",toggleCalm);try{const saved=localStorage.getItem("chronos-calm");calm=saved==="1"||(saved===null&&typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch{}if(calm)smooth=false;syncMotion();setZone(zone);function loop(frame){render(new Date());renderTrain(frame,calm);requestAnimationFrame(loop)}
+/* ERMA VISUALS START — ◈ ÉRMA photoreal layer. Pure presentation: reads trains/rotors, never changes geometry, phase or speed. */
+(function ermaVisuals(){
+ const W=$("watch"),cv0=document.createElement("canvas"),probe=cv0&&cv0.getContext&&cv0.getContext("2d");
+ if(!probe||!W||!W.getBoundingClientRect)return; // no canvas (e.g. offline probes): keep the vector look
+ // first paint shows the vector movement at once; the machined textures are baked one time right after it
+ requestAnimationFrame(()=>setTimeout(build,0));
+ function build(){try{buildLayers()}catch(e){W.classList.remove("real")}}
+ function buildLayers(){
+ const t0=performance.now();
+ const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, fract=v=>v-Math.floor(v), hash=n=>fract(Math.sin(n*12.9898+78.233)*43758.5453);
+ const LT=Math.atan2(-1,-1); // light from upper-left (315° compass), screen space
+ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ const ramp=stops=>{const s=stops.map(([o,c])=>[o,hex(c)]);return t=>{t=clamp(t);for(let i=1;i<s.length;i++)if(t<=s[i][0]){const[a,ca]=s[i-1],[b,cb]=s[i],f=(t-a)/(b-a||1);return[ca[0]+(cb[0]-ca[0])*f,ca[1]+(cb[1]-ca[1])*f,ca[2]+(cb[2]-ca[2])*f]}return s[s.length-1][1]}};
+ const GOLD=ramp([[0,"#2e1f08"],[.25,"#5E4214"],[.55,"#B68938"],[.82,"#E5C27A"],[1,"#fff3cf"]]);
+ const STEEL=ramp([[0,"#1c2229"],[.25,"#434D59"],[.55,"#98A4B3"],[.82,"#E8EEF5"],[1,"#ffffff"]]);
+ const ANTH=ramp([[0,"#0b0e11"],[.3,"#1d2329"],[.6,"#3f4850"],[.85,"#7d8892"],[1,"#c9d2da"]]);
+ const RHOD=ramp([[0,"#15191e"],[.3,"#38414a"],[.6,"#7a8691"],[.85,"#c3ccd4"],[1,"#f4f7fa"]]);
+ const dpr=Math.min(3,window.devicePixelRatio||1),css=W.getBoundingClientRect().width||520,K=clamp(Math.ceil(dpr*css/500*4)/4,1.25,2.5);
+ const mk=(w,h)=>{const c=document.createElement("canvas");c.width=Math.round(w*K);c.height=Math.round(h*K);const x=c.getContext("2d");return[c,x]};
+ // anisotropic "bow-tie" highlight of circular graining: bright toward/away from the light
+ const lobe=(th,n=5)=>{const c=Math.cos(th-LT);return Math.pow(Math.abs(c),n)*(c>0?1:.55)};
+ function shade(ctx,w,h,fn){const img=ctx.createImageData(ctx.canvas.width,ctx.canvas.height),d=img.data,cw=ctx.canvas.width,ch=ctx.canvas.height;
+  for(let py=0;py<ch;py++){const y=(py+.5)/K;for(let px=0;px<cw;px++){const x=(px+.5)/K,o=fn(x,y);if(!o)continue;const i=(py*cw+px)*4;d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];d[i+3]=o[3]===undefined?255:o[3]}}
+  ctx.putImageData(img,0,0)}
+ const cx=250,cy=250;
+ // Côtes de Genève: wide arcs from a far centre, cylindrical sheen per band + fine abrasive lines
+ function cotes(mat,lo,hi,w=15,C=[-700,-1150]){return(x,y)=>{const u=Math.hypot(x-C[0],y-C[1]),t=fract(u/w),n=(t-.5)*2;
+  const sheen=.45-.22*n+.32*Math.exp(-(((n+.3)/.32)**2))-.06*Math.exp(-(((Math.abs(n)-1)/.08)**2));
+  const fine=(hash(Math.floor(u*K*2.2))-.5)*.035;
+  const c=mat(lo+(hi-lo)*clamp(sheen+fine));return[c[0],c[1],c[2],255]}}
+ // perlage: overlapping engine-turned circles, later rows on top
+ function perlage(x,y,s=10.5,R=8.1){let best=-1,bi=0,bj=0;const i0=Math.floor((x-R)/s),i1=Math.ceil((x+R)/s),j0=Math.floor((y-R)/s),j1=Math.ceil((y+R)/s);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const qx=i*s+(j&1?s/2:0),qy=j*s;if((x-qx)**2+(y-qy)**2<R*R){const o=j*4096+i;if(o>best){best=o;bi=i;bj=j}}}
+  if(best<0)return .3;const qx=bi*s+(bj&1?s/2:0),qy=bj*s,ph=Math.atan2(y-qy,x-qx),rho=Math.hypot(x-qx,y-qy);
+  return .24+.2*lobe(ph,3)+.04*Math.cos(ph-LT)+(hash(Math.floor(rho*K*1.6)+bi*7.1+bj*13.7)-.5)*.045-(rho>R-.45?.025:0)}
+ const ring=(r,a,b)=>r>=a&&r<b;
+ /* ---------- Ls: baked soft shadow of the whole case on the surface (static, replaces a per-frame CSS filter) ---------- */
+ {const [cs,xs]=mk(600,620);xs.setTransform(K,0,0,K,50*K,40*K);
+  for(const [oy,bl,al] of [[30,30,.75],[7,8,.6]]){xs.save();xs.shadowColor=`rgba(0,0,0,${al})`;xs.shadowBlur=bl*K;xs.shadowOffsetY=oy*K+2000*K;xs.fillStyle="#000";xs.beginPath();xs.arc(cx,cy-2000,236,0,7);xs.fill();xs.restore()}
+  $("erma-ls").setAttribute("href",cs.toDataURL("image/png"))}
+ /* ---------- L0: case, bezel, rehaut, mainplate (under the wheels) ---------- */
+ const [c0,x0]=mk(520,500);const cot0=cotes(ANTH,.22,.62,16);
+ shade(x0,520,500,(x,y)=>{const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),th=Math.atan2(dy,dx),g=(hash(Math.floor(r*K*3.1))-.5);
+  if(r>239)return null;let c,a=255;
+  if(r>=234){c=STEEL(.16+.3*lobe(th,4)+.05*g+.12*Math.cos(th-LT));a=255*clamp(239-r)}
+  else if(r>=229){const f=Math.cos(th-LT);c=STEEL(.42+.42*f+.3*Math.exp(-((th-LT+.25)**2)/.02)+.02*g)}
+  else if(r>=217){c=STEEL(.38+.42*lobe(th,6)+.07*Math.cos(th-LT)+.06*g-(r>226?.04:0))}
+  else if(r>=214){c=STEEL(.4-.42*Math.cos(th-LT)+.04*g)}
+  else if(r>=208){c=GOLD(.42+.4*lobe(th,8)+.08*Math.cos(th-LT)+.05*g+(r<209.2?.16:0))}
+  else if(r>=187){const sl=(r-187)/21;c=ANTH(.2+.16*sl+.1*lobe(th,3)-.12*Math.exp(-(207.9-r)/1.6)+.03*g)}
+  else{c=ANTH(perlage(x,y))}
+  return[c[0],c[1],c[2],a]});
+ const P=(d)=>new Path2D(d);
+ x0.setTransform(K,0,0,K,0,0);
+ // lower mainplate with Côtes de Genève, recessed one step under the upper dial plate
+ {const [ct,xt]=mk(520,500);shade(xt,520,500,(x,y)=>Math.hypot(x-cx,y-cy)<187?cot0(x,y):null);
+  const lp=P("M60 270Q250 92 440 280L450 490H60Z");x0.save();x0.beginPath();x0.arc(cx,cy,187,0,7);x0.clip();
+  x0.save();x0.shadowColor="rgba(0,0,0,.7)";x0.shadowBlur=7*K;x0.shadowOffsetY=-2*K;x0.fillStyle="#000";x0.fill(lp);x0.restore();
+  x0.save();x0.clip(lp);x0.setTransform(1,0,0,1,0,0);x0.drawImage(ct,0,0);x0.restore();
+  x0.save();x0.clip(lp);x0.lineWidth=3;x0.strokeStyle="rgba(255,255,255,.22)";x0.translate(.8,.8);x0.stroke(lp);x0.restore();
+  x0.save();x0.clip(lp);x0.lineWidth=2;x0.strokeStyle="rgba(0,0,0,.45)";x0.translate(-.8,-.8);x0.stroke(lp);x0.restore();
+  // balance recess (deeper well)
+  const bw=x0.createRadialGradient(327,344,30,327,344,50);bw.addColorStop(0,"rgba(5,7,9,.72)");bw.addColorStop(.86,"rgba(4,6,8,.86)");bw.addColorStop(1,"rgba(0,0,0,.3)");
+  x0.fillStyle=bw;x0.beginPath();x0.arc(327,344,49,0,7);x0.fill();
+  x0.lineWidth=1.2;x0.strokeStyle="rgba(255,255,255,.18)";x0.beginPath();x0.arc(327,344,49,Math.PI*.1,Math.PI*1.05);x0.stroke();
+  // soft contact shadows of every wheel on the plate (light upper-left → shadows fall down-right)
+  for(const g of trains.flat()){const tip=moduleSize*(g.z/2+1),sx=g.x+3.2,sy=g.y+4.2,rg=x0.createRadialGradient(sx,sy,0,sx,sy,tip+6);
+   rg.addColorStop(0,"rgba(0,0,0,.34)");rg.addColorStop(.62,"rgba(0,0,0,.42)");rg.addColorStop((tip-1)/(tip+6),"rgba(0,0,0,.5)");rg.addColorStop(1,"rgba(0,0,0,0)");
+   x0.fillStyle=rg;x0.beginPath();x0.arc(sx,sy,tip+6,0,7);x0.fill()}
+  x0.restore()}
+ // minute track printed on the sloped rehaut
+ for(let i=0;i<60;i++){const a=i*Math.PI/30,mj=i%5===0,s=Math.sin(a),c=-Math.cos(a);x0.strokeStyle=mj?"#efe3c4":"rgba(205,214,220,.72)";x0.lineWidth=mj?1.5:.6;x0.beginPath();x0.moveTo(cx+s*(mj?189.5:192),cy+c*(mj?189.5:192));x0.lineTo(cx+s*201,cy+c*201);x0.stroke()}
+ x0.fillStyle="rgba(232,221,192,.85)";x0.font="500 5.6px Georgia,'Times New Roman',serif";x0.textAlign="center";x0.textBaseline="middle";
+ for(let i=1;i<=12;i++){const a=i*Math.PI/6;x0.save();x0.translate(cx+204.2*Math.sin(a),cy-204.2*Math.cos(a));x0.rotate(a);x0.fillText(String(i*5).padStart(2,"0"),0,.3);x0.restore()}
+ // knurled crown + tube at 3 o'clock
+ {x0.save();x0.shadowColor="rgba(0,0,0,.6)";x0.shadowBlur=5*K;x0.shadowOffsetX=2*K;x0.shadowOffsetY=3*K;
+  const tube=x0.createLinearGradient(0,240,0,260);[[0,"#4b545d"],[.3,"#e9eef2"],[.55,"#8d98a2"],[1,"#2a3037"]].forEach(([o,c])=>tube.addColorStop(o,c));
+  x0.fillStyle=tube;x0.fillRect(484,241.5,10,17);
+  const body=x0.createLinearGradient(0,227,0,273);[[0,"#3d454d"],[.18,"#f2f5f7"],[.34,"#9aa5af"],[.62,"#4a535c"],[.85,"#1f252b"],[1,"#59636c"]].forEach(([o,c])=>body.addColorStop(o,c));
+  x0.fillStyle=body;x0.beginPath();x0.roundRect(492,227.5,19,45,[3,5,5,3]);x0.fill();x0.restore();
+  for(let k=0;k<17;k++){const y=230+k*2.5,f=Math.sin((y-227)/46*Math.PI);x0.fillStyle=`rgba(0,0,0,${.28+.2*(1-f)})`;x0.fillRect(494,y+1.25,15,.9);x0.fillStyle=`rgba(255,255,255,${.08+.35*f*(y<252?1:.35)})`;x0.fillRect(494,y,15,.6)}
+  x0.fillStyle="rgba(255,255,255,.35)";x0.fillRect(492.6,228.5,1.1,43);x0.fillStyle="rgba(0,0,0,.35)";x0.fillRect(509.4,229,1,42)}
+ /* ---------- L2: bridge, jewels, chapter ring, indices, recess shadow (above the wheels) ---------- */
+ const [c2,x2]=mk(500,500);
+ shade(x2,500,500,(x,y)=>{const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy);if(r<170.5||r>=187.5)return null;const th=Math.atan2(dy,dx);
+  let L=.22+.24*lobe(th,5)+(hash(Math.floor(r*K*3.4))-.5)*.05;if(r<172)L+=.32*Math.cos(th+Math.PI-LT)+.1;const c=ANTH(L);return[c[0],c[1],c[2],255*clamp(187.5-r)*clamp(r-170.5)]});
+ x2.setTransform(K,0,0,K,0,0);
+ {// ambient occlusion well: the chapter ring and rehaut stand above the movement
+  const ao=x2.createRadialGradient(cx,cy,140,cx,cy,171);ao.addColorStop(0,"rgba(0,0,0,0)");ao.addColorStop(.72,"rgba(0,0,0,.2)");ao.addColorStop(1,"rgba(0,0,0,.62)");
+  x2.save();x2.beginPath();x2.arc(cx,cy,171,0,7);x2.clip();x2.fillStyle=ao;x2.fillRect(0,0,500,500);
+  const dir=x2.createRadialGradient(cx-10,cy-14,150,cx,cy,175);dir.addColorStop(0,"rgba(0,0,0,0)");dir.addColorStop(1,"rgba(0,0,0,.35)");x2.fillStyle=dir;x2.fillRect(0,0,500,500);x2.restore()}
+ // bridge (rhodium, Côtes de Genève, anglage, cast shadow)
+ const bridgeD="M76 174Q159 161 188 230L219 285Q250 306 296 292L415 260 426 289 317 332Q245 355 201 326L160 260Q132 215 78 213Z",bp=P(bridgeD);
+ {x2.save();x2.beginPath();x2.arc(cx,cy,187,0,7);x2.clip();
+  x2.save();x2.shadowColor="rgba(0,0,0,.78)";x2.shadowBlur=9*K;x2.shadowOffsetX=4*K;x2.shadowOffsetY=6*K;x2.fillStyle="#222";x2.fill(bp);x2.restore();
+  const [cb,xb]=mk(500,500),cb2=cotes(RHOD,.28,.72,17,[-500,-1500]);shade(xb,500,500,(x,y)=>{if(!(x>60&&x<430&&y>155&&y<360))return null;const c=cb2(x,y),k=1+.22*clamp((480-x-y)/260,-1,1);return[c[0]*k,c[1]*k,c[2]*k,255]});
+  x2.save();x2.clip(bp);x2.setTransform(1,0,0,1,0,0);x2.drawImage(cb,0,0);x2.restore();
+  x2.save();x2.clip(bp);x2.lineJoin="round";x2.lineWidth=3.4;x2.strokeStyle="rgba(255,255,255,.62)";x2.translate(1.1,1.1);x2.stroke(bp);x2.restore();
+  x2.save();x2.clip(bp);x2.lineJoin="round";x2.lineWidth=3.4;x2.strokeStyle="rgba(10,14,18,.62)";x2.translate(-1.1,-1.1);x2.stroke(bp);x2.restore();
+  x2.lineWidth=.5;x2.strokeStyle="rgba(20,24,28,.9)";x2.stroke(bp);x2.restore()}
+ const screw=(x,y,r,rot=.6)=>{x2.save();x2.translate(x,y);x2.shadowColor="rgba(0,0,0,.6)";x2.shadowBlur=1.6*K;x2.shadowOffsetX=.7*K;x2.shadowOffsetY=1*K;
+  const g=x2.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,"#9fc2ff");g.addColorStop(.35,"#3a63c4");g.addColorStop(.8,"#152a6b");g.addColorStop(1,"#0a1435");
+  x2.fillStyle=g;x2.beginPath();x2.arc(0,0,r,0,7);x2.fill();x2.restore();x2.save();x2.translate(x,y);x2.rotate(rot);x2.fillStyle="#050a1a";x2.fillRect(-r*.92,-r*.17,r*1.84,r*.34);x2.fillStyle="rgba(170,200,255,.5)";x2.fillRect(-r*.92,r*.17,r*1.84,r*.1);x2.restore();
+  x2.lineWidth=.35;x2.strokeStyle="rgba(255,255,255,.35)";x2.beginPath();x2.arc(x,y,r,Math.PI*.9,Math.PI*1.6);x2.stroke()};
+ const jewel=(x,y,rc=6.2,rj=3.3)=>{x2.save();x2.shadowColor="rgba(0,0,0,.55)";x2.shadowBlur=2*K;x2.shadowOffsetX=1*K;x2.shadowOffsetY=1.4*K;
+  const ch=x2.createRadialGradient(x-rc*.4,y-rc*.45,rc*.15,x,y,rc);ch.addColorStop(0,"#fff4d2");ch.addColorStop(.4,"#e5c27a");ch.addColorStop(.75,"#9a7128");ch.addColorStop(1,"#4a330c");
+  x2.fillStyle=ch;x2.beginPath();x2.arc(x,y,rc,0,7);x2.fill();x2.restore();
+  x2.lineWidth=.5;x2.strokeStyle="rgba(60,40,10,.8)";x2.beginPath();x2.arc(x,y,rj+.8,0,7);x2.stroke();
+  const rb=x2.createRadialGradient(x-rj*.35,y-rj*.4,rj*.05,x+rj*.1,y+rj*.1,rj);rb.addColorStop(0,"#FF3B6B");rb.addColorStop(.45,"#c8143f");rb.addColorStop(.8,"#A30B2E");rb.addColorStop(1,"#4a0414");
+  x2.fillStyle=rb;x2.beginPath();x2.arc(x,y,rj,0,7);x2.fill();
+  x2.fillStyle="rgba(255,190,205,.55)";x2.beginPath();x2.arc(x+rj*.35,y+rj*.4,rj*.42,0,7);x2.fill();
+  x2.fillStyle="#2a0008";x2.beginPath();x2.arc(x,y,rj*.26,0,7);x2.fill();x2.fillStyle="#c9d2da";x2.beginPath();x2.arc(x,y,rj*.14,0,7);x2.fill();
+  x2.fillStyle="rgba(255,255,255,.95)";x2.beginPath();x2.ellipse(x-rj*.42,y-rj*.45,rj*.24,rj*.14,-.7,0,7);x2.fill()};
+ {x2.save();x2.beginPath();x2.arc(cx,cy,187,0,7);x2.clip();
+  for(const g of trains.flat()){jewel(g.x,g.y,g.z>=25?6.6:5.8,g.z>=25?3.5:3.1);for(const a of[LT+2.2,LT-.94]){const r=g.z>=25?9.6:8.6;screw(g.x+r*Math.cos(a),g.y+r*Math.sin(a),1.55,a)}}
+  for(const [x,y] of [[109,193],[215,302],[392,282]])screw(x,y,5.2,.55+x*.01);
+  x2.restore()}
+ // applied, faceted gold hour indices (double at 12) with cast shadows
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,bars=i===0?[-3.6,3.6]:[0],len=[-186.2,-171.5],dl=(Math.cos(a)+Math.sin(a))*.7071;
+  const fc=v=>{const c=GOLD(v);return`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`};
+  for(const off of bars){x2.save();x2.translate(cx+1.3,cy+1.8);x2.rotate(a);x2.translate(off,0);x2.filter="blur("+(1.1*K)+"px)";x2.fillStyle="rgba(0,0,0,.65)";x2.fillRect(-2.4,len[0],4.8,len[1]-len[0]);x2.restore();
+   x2.save();x2.translate(cx,cy);x2.rotate(a);x2.translate(off,0);
+   x2.fillStyle=fc(.55+.38*dl);x2.beginPath();x2.moveTo(-2.4,len[0]+.7);x2.lineTo(0,len[0]);x2.lineTo(0,len[1]);x2.lineTo(-2.4,len[1]-.7);x2.fill();
+   x2.fillStyle=fc(.55-.38*dl);x2.beginPath();x2.moveTo(2.4,len[0]+.7);x2.lineTo(0,len[0]);x2.lineTo(0,len[1]);x2.lineTo(2.4,len[1]-.7);x2.fill();
+   x2.fillStyle="rgba(255,248,225,.75)";x2.fillRect(-.2,len[0]+.4,.4,len[1]-len[0]-.8);
+   x2.fillStyle="rgba(234,242,214,.92)";x2.fillRect(-.85,len[0]+2.4,1.7,7.4);x2.restore()}}
+ /* ---------- L3: domed sapphire crystal ---------- */
+ const [c3,x3]=mk(500,500);x3.setTransform(K,0,0,K,0,0);
+ {const ar=x3.createRadialGradient(cx,cy,186,cx,cy,208);ar.addColorStop(0,"rgba(120,170,255,0)");ar.addColorStop(.82,"rgba(110,160,255,.05)");ar.addColorStop(1,"rgba(150,190,255,.16)");
+  x3.fillStyle=ar;x3.beginPath();x3.arc(cx,cy,208,0,7);x3.fill();
+  x3.save();x3.beginPath();x3.arc(cx,cy,207,0,7);x3.clip();
+  const arc=x3.createLinearGradient(110,90,250,250);arc.addColorStop(0,"rgba(255,255,255,.2)");arc.addColorStop(.5,"rgba(230,242,255,.05)");arc.addColorStop(1,"rgba(255,255,255,0)");
+  x3.fillStyle=arc;x3.beginPath();x3.arc(cx,cy,201,Math.PI*.98,Math.PI*1.62);x3.arc(cx+34,cy+40,214,Math.PI*1.58,Math.PI*1.02,true);x3.closePath();x3.filter="blur("+(2.5*K)+"px)";x3.fill();x3.filter="none";
+  x3.strokeStyle="rgba(255,255,255,.28)";x3.lineWidth=1.4;x3.beginPath();x3.arc(cx,cy,203.5,Math.PI*1.08,Math.PI*1.42);x3.stroke();
+  const lo=x3.createRadialGradient(cx+120,cy+130,0,cx+120,cy+130,90);lo.addColorStop(0,"rgba(200,225,255,.07)");lo.addColorStop(1,"rgba(200,225,255,0)");x3.fillStyle=lo;x3.fillRect(0,0,500,500);
+  x3.restore()}
+ const put=(id,c)=>{$(id).setAttribute("href",c.toDataURL("image/png"))};
+ put("erma-l0",c0);put("erma-l2",c2);put("erma-l3",c3);
+ /* ---------- machined wheels: fixed-light textures on TÉKMA's exact polygons ---------- */
+ const defs=$("erma-defs"),gearTex={};
+ function wheelTexture(z,mat){const key=z+mat;if(gearTex[key])return gearTex[key];const p=moduleSize*z/2,tip=p+moduleSize,S=Math.ceil(tip*2*K),c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d"),img=x.createImageData(S,S),d=img.data,M=mat==="steel"?STEEL:GOLD;
+  for(let py=0;py<S;py++)for(let px=0;px<S;px++){const u=(px+.5)/S*2*tip-tip,v=(py+.5)/S*2*tip-tip,r=Math.hypot(u,v),th=Math.atan2(v,u),g=hash(Math.floor(r*K*3.3)+z)-.5;let L;
+   if(r<p*.25){L=r>p*.25-1.1?.25+.55*Math.cos(th+Math.PI-LT):r>p*.25-2.2?.5+.45*Math.cos(th-LT):.5+.42*lobe(th,9)+.1*Math.cos(th-LT)+.02*g}
+   else if(r<p*.73+1.3&&r>p*.73-.3){L=.42+.5*Math.cos(th+Math.PI-LT)}
+   else{L=.4+.36*lobe(th,6)+.1*Math.cos(th-LT)+.075*g;if(r>p-moduleSize*1.25)L+=.06}
+   const c=M(L),i=(py*S+px)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
+  x.putImageData(img,0,0);return gearTex[key]={url:c.toDataURL("image/png"),tip}}
+ const masks={};
+ function wheelMask(z){if(masks[z])return masks[z];const p=moduleSize*z/2,tip=p+moduleSize,id="erma-m"+z,m=svg("mask",{id,maskUnits:"userSpaceOnUse",x:-tip-2,y:-tip-2,width:2*tip+4,height:2*tip+4},defs);
+  svg("circle",{r:tip+2,fill:"#fff"},m);svg("circle",{r:p*.73,fill:"#000"},m);
+  for(let j=0;j<5;j++){const w0=p*.085,w1=p*.055,R0=p*.2,R1=p*.76;svg("path",{d:`M${-w0} ${-R0}L${-w1} ${-R1+1.5}Q${-w1-2.2} ${-R1} ${-w1-3.4} ${-R1-.4}H${w1+3.4}Q${w1+2.2} ${-R1} ${w1} ${-R1+1.5}L${w0} ${-R0}Z`,fill:"#fff",transform:`rotate(${j*72})`},m)}
+  svg("circle",{r:p*.25,fill:"#fff"},m);return masks[z]="url(#"+id+")"}
+ trains.flat().forEach((g,i)=>{const rotor=rotors[i][1],poly=rotor.querySelector("polygon");if(!poly)return;
+  const mat=i===2||i===5?"steel":"gold",t=wheelTexture(g.z,mat),pid="erma-gp"+i,deg=g.phase*180/Math.PI;
+  const pat=svg("pattern",{id:pid,patternUnits:"userSpaceOnUse",x:-t.tip,y:-t.tip,width:2*t.tip,height:2*t.tip,patternTransform:`rotate(${-deg})`},defs);
+  svg("image",{href:t.url,x:0,y:0,width:2*t.tip,height:2*t.tip,preserveAspectRatio:"none"},pat);
+  poly.setAttribute("fill","url(#"+pid+")");poly.setAttribute("stroke",mat==="steel"?"#252c33":"#3b2a0e");poly.setAttribute("stroke-width",".35");poly.setAttribute("mask",wheelMask(g.z));
+  for(const el of [...rotor.children])if(el!==poly)el.style.display="none";
+  // keep the light fixed while the wheel turns: same rotation, opposite sign, on the texture only
+  rotors.push([g,{setAttribute(k,v){const a=parseFloat(String(v).slice(7));if(Number.isFinite(a))pat.setAttribute("patternTransform",`rotate(${-a})`)}}]);
+ });
+ /* ---------- hands: split-facet shading that follows the light as they turn ---------- */
+ const facets=[["hour","erma-hl-hour","erma-hr-hour"],["minute","erma-hl-minute","erma-hr-minute"],["second","erma-hl-second","erma-hr-second"]].map(([id,l,r])=>[$(id),$(l),$(r)]);
+ const baseRender=render;render=function(now){baseRender(now);for(const [h,l,r] of facets){const m=/rotate\(([-\d.e]+)/.exec(h.getAttribute("transform")||"");if(!m)continue;const a=m[1]*Math.PI/180,d=(Math.cos(a)+Math.sin(a))*.7071;
+  l.setAttribute("opacity",(.5+.42*d).toFixed(3));r.setAttribute("opacity",(.5-.42*d).toFixed(3))}};
+ W.classList.add("real");
+ // fine film grain over the presentation surface
+ {const cg=document.createElement("canvas");cg.width=cg.height=160;const gx=cg.getContext("2d"),im=gx.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=hash(i*.731)*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=26}gx.putImageData(im,0,0);
+  const gr=$("erma-grain");if(gr&&gr.style)gr.style.backgroundImage="url("+cg.toDataURL()+")"}
+ W.dataset.ermaBuildMs=String(Math.round(performance.now()-t0));
+ }
+})();
+/* ERMA VISUALS END */
+
+requestAnimationFrame(loop);
 function wx(code){if(code===0)return["Αίθριος","clear"];if(code===1||code===2)return["Μερική συννεφιά","part"];if(code===3)return["Συννεφιά","cloud"];if(code===45||code===48)return["Ομίχλη","fog"];if([51,53,55,56,57].includes(code))return["Ψιχάλα","rain"];if([61,63,65,66,67,80,81,82].includes(code))return["Βροχή","rain"];if([71,73,75,77,85,86].includes(code))return["Χιόνι","snow"];if([95,96,99].includes(code))return["Καταιγίδα","storm"];return["Άγνωστη κατάσταση","unknown"]}
 function icon(type,day=true){const sun=day?'<circle cx="23" cy="22" r="9" fill="#e4c08a"/><path d="M23 7v5m0 20v5M8 22h5m20 0h5M12 11l4 4m14 14 4 4m0-22-4 4M16 29l-4 4" stroke="#e4c08a" stroke-width="2" stroke-linecap="round"/>':'<path d="M29 9A14 14 0 1 0 39 29 13 13 0 0 1 29 9Z" fill="#dce5ed"/>';const c='<path d="M15 38a8 8 0 0 1-1-16 12 12 0 0 1 23-3 10 10 0 0 1 1 19Z" fill="#b4c9d5" stroke="#e0eaf0" stroke-width=".6"/>';let detail="";if(type==="clear")detail=sun;else if(type==="part")detail=sun+'<g transform="translate(7 8) scale(.85)">'+c+'</g>';else if(type==="cloud")detail=c;else if(type==="rain")detail=c+'<path d="m18 41-3 7m14-7-3 7m14-7-3 7" stroke="#9bd6f7" stroke-width="2.5" stroke-linecap="round"/>';else if(type==="storm")detail=c+'<path d="m29 36-9 11h7l-4 9 15-15h-9l4-5Z" fill="#f3c56b"/>';else if(type==="snow")detail=c+'<g fill="#e3f2fb"><circle cx="18" cy="46" r="2"/><circle cx="30" cy="51" r="2"/><circle cx="41" cy="44" r="2"/></g>';else if(type==="fog")detail=c+'<path d="M8 42h40M12 48h32" stroke="#d4e5e9" stroke-width="2" stroke-linecap="round"/>';else detail='<text x="28" y="37" fill="#d4e5e9" font-size="30" text-anchor="middle">?</text>';return '<svg viewBox="0 0 56 56" aria-hidden="true" width="100%" height="100%">'+detail+'</svg>'}
 const endpoint="https://api.open-meteo.com/v1/forecast?latitude=37.98&longitude=23.73&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&timezone=Europe%2FAthens&forecast_days=2";
-const CACHE="chronos-athens-weather-v2",TTL=15*60*1000;let lastFetch=0,busy=false,weatherData=null;const fmt=(v,s="",d=0)=>Number.isFinite(v)?v.toFixed(d)+s:"—";const clocktext=t=>typeof t==="string"?t.slice(11,16):"—";
+const CACHE="chronos-athens-weather-v2",TTL=15*60*1000;let lastFetch=0,busy=false,weatherData=null;const fmt=(v,s="",d=0)=>Number.isFinite(v)?v.toFixed(d)+s:"—";const clocktext=t=>typeof t==="string"?t.slice(11,16):"—";const modelEpoch=d=>{const t=d.current&&d.current.time,o=d.utc_offset_seconds;return typeof t==="string"&&Number.isFinite(o)?Date.parse(t+":00Z")-o*1000:NaN};const maxModelAge=d=>Math.max(30*60000,2000*((d.current&&d.current.interval)||0));
 function sky(c){const[,type]=wx(c.weather_code),day=c.is_day===1,coverage=Number.isFinite(c.cloud_cover)?c.cloud_cover/100:.4;const root=document.documentElement.style;root.setProperty("--sky",day?(coverage>.7?"#526a80":"#5595be"):(coverage>.7?"#263244":"#07162f"));root.setProperty("--horizon",day?(coverage>.7?"#8b9aa4":"#bdd4dd"):"#495871");root.setProperty("--cloud",String(Math.max(.05,coverage*.85)));root.setProperty("--stars",day?"0":String((1-coverage)*.8));root.setProperty("--citylight",day?".24":".9");root.setProperty("--sun",day?String(1-coverage*.85):"0");root.setProperty("--fog",type==="fog"?".9":coverage>.8?".24":"0");root.setProperty("--rain-speed",Math.max(.5,1.6-(c.precipitation||0)*.10)+"s");$("scene").dataset.precip=type==="snow"?"snow":type==="rain"||type==="storm"?"rain":"none";$("scene").dataset.storm=String(type==="storm")}
 function ageText(received){const m=Math.max(0,Math.round((Date.now()-received)/60000));if(m<60)return "Δεδομένα "+m+" λ. παλιά — όχι επιβεβαιωμένα τώρα.";const h=Math.floor(m/60),r=m%60;return "Δεδομένα "+h+" ώρ."+(r?" "+r+" λ.":"")+" παλιά — όχι επιβεβαιωμένα τώρα."}
-function drawWeather(data,received,stale=false){const c=data.current;if(!c||!Number.isFinite(c.temperature_2m)||!Number.isFinite(c.weather_code)||typeof c.time!=="string")throw new Error("Invalid weather response");weatherData={data,received};const [name,type]=wx(c.weather_code);$("temp").textContent=fmt(c.temperature_2m,"°");$("condition").textContent=name;$("feels").textContent="Αισθητή "+fmt(c.apparent_temperature,"°C");$("weather-icon").innerHTML=icon(type,c.is_day===1);$("humidity").textContent=fmt(c.relative_humidity_2m,"%");$("cloud").textContent=fmt(c.cloud_cover,"%");$("pressure").textContent=fmt(c.pressure_msl," hPa");const dirs=["Β","ΒΑ","Α","ΝΑ","Ν","ΝΔ","Δ","ΒΔ"];$("wind").textContent=fmt(c.wind_speed_10m," km/h")+(Number.isFinite(c.wind_direction_10m)?" "+dirs[Math.round(c.wind_direction_10m/45)%8]:"");let daily=data.daily||{},hourly=data.hourly||{};$("highlow").replaceChildren(document.createTextNode("Μέγ. "+fmt(daily.temperature_2m_max?.[0],"°")),document.createElement("br"),document.createTextNode("Ελάχ. "+fmt(daily.temperature_2m_min?.[0],"°")));$("sunrise").textContent="↑ "+clocktext(daily.sunrise?.[0]);$("sunset").textContent="↓ "+clocktext(daily.sunset?.[0]);const localMinutes=t=>{let s=clocktext(t).split(":");return +s[0]*60+(+s[1])};let sr=localMinutes(daily.sunrise?.[0]),ss=localMinutes(daily.sunset?.[0]),now=localMinutes(c.time);if(Number.isFinite(sr)&&Number.isFinite(ss)&&ss>sr) $("sun-pointer").style.setProperty("--sun-pos",Math.max(0,Math.min(100,(now-sr)/(ss-sr)*100))+"%");$("forecast").replaceChildren();let next=(hourly.time||[]).findIndex(t=>t>c.time);if(next>=0)for(let i=next;i<Math.min(next+6,hourly.time.length);i++){let item=document.createElement("div");item.className="hour";let time=document.createElement("div");time.textContent=clocktext(hourly.time[i]);let img=document.createElement("span");let di=(daily.time||[]).indexOf(hourly.time[i].slice(0,10));let isDay=di>=0&&hourly.time[i]>=daily.sunrise?.[di]&&hourly.time[i]<daily.sunset?.[di];img.innerHTML=icon(wx(hourly.weather_code?.[i])[1],isDay);let value=document.createElement("b");value.textContent=fmt(hourly.temperature_2m?.[i],"°");item.append(time,img,value);$("forecast").append(item)}if(!$("forecast").children.length)$("forecast").textContent="Δεν υπάρχουν δεδομένα.";sky(c);$("badge").dataset.state=stale?"stale":"live";$("badge-text").textContent=stale?"LAST KNOWN WEATHER":"WEATHER DATA LIVE";$("weather-note").textContent=stale?ageText(received):"";$("stamp").replaceChildren(document.createTextNode("Ώρα μοντέλου "+clocktext(c.time)+" · Ανάκτηση "+new Intl.DateTimeFormat("el-GR",{timeZone:"Europe/Athens",hour:"2-digit",minute:"2-digit",day:"numeric",month:"numeric"}).format(new Date(received))+" · "),Object.assign(document.createElement("a"),{href:"https://open-meteo.com/",target:"_blank",rel:"noopener noreferrer",textContent:"Open-Meteo · CC BY 4.0"}))}
+function drawWeather(data,received,stale=false){const c=data.current;const me=modelEpoch(data),validityOld=Number.isFinite(me)&&Date.now()-me>maxModelAge(data);stale=stale||validityOld;if(!c||!Number.isFinite(c.temperature_2m)||!Number.isFinite(c.weather_code)||typeof c.time!=="string")throw new Error("Invalid weather response");weatherData={data,received};const [name,type]=wx(c.weather_code);$("temp").textContent=fmt(c.temperature_2m,"°");$("condition").textContent=name;$("feels").textContent="Αισθητή "+fmt(c.apparent_temperature,"°C");$("weather-icon").innerHTML=icon(type,c.is_day===1);$("humidity").textContent=fmt(c.relative_humidity_2m,"%");$("cloud").textContent=fmt(c.cloud_cover,"%");$("pressure").textContent=fmt(c.pressure_msl," hPa");const dirs=["Β","ΒΑ","Α","ΝΑ","Ν","ΝΔ","Δ","ΒΔ"];$("wind").textContent=fmt(c.wind_speed_10m," km/h")+(Number.isFinite(c.wind_direction_10m)?" "+dirs[Math.round(c.wind_direction_10m/45)%8]:"");let daily=data.daily||{},hourly=data.hourly||{};$("highlow").replaceChildren(document.createTextNode("Μέγ. "+fmt(daily.temperature_2m_max?.[0],"°")),document.createElement("br"),document.createTextNode("Ελάχ. "+fmt(daily.temperature_2m_min?.[0],"°")));$("sunrise").textContent="↑ "+clocktext(daily.sunrise?.[0]);$("sunset").textContent="↓ "+clocktext(daily.sunset?.[0]);const localMinutes=t=>{let s=clocktext(t).split(":");return +s[0]*60+(+s[1])};let sr=localMinutes(daily.sunrise?.[0]),ss=localMinutes(daily.sunset?.[0]),now=localMinutes(c.time);if(Number.isFinite(sr)&&Number.isFinite(ss)&&ss>sr) $("sun-pointer").style.setProperty("--sun-pos",Math.max(0,Math.min(100,(now-sr)/(ss-sr)*100))+"%");$("forecast").replaceChildren();let off=data.utc_offset_seconds,next=(hourly.time||[]).findIndex(t=>t>c.time&&(!Number.isFinite(off)||Date.parse(t+":00Z")-off*1000>=Date.now()));if(next>=0)for(let i=next;i<Math.min(next+6,hourly.time.length);i++){let item=document.createElement("div");item.className="hour";let time=document.createElement("div");time.textContent=clocktext(hourly.time[i]);let img=document.createElement("span");let di=(daily.time||[]).indexOf(hourly.time[i].slice(0,10));let isDay=di>=0&&hourly.time[i]>=daily.sunrise?.[di]&&hourly.time[i]<daily.sunset?.[di];img.innerHTML=icon(wx(hourly.weather_code?.[i])[1],isDay);let value=document.createElement("b");value.textContent=fmt(hourly.temperature_2m?.[i],"°");item.append(time,img,value);$("forecast").append(item)}if(!$("forecast").children.length)$("forecast").textContent="Δεν υπάρχουν δεδομένα.";sky(c);$("badge").dataset.state=stale?"stale":"live";$("badge-text").textContent=stale?"LAST KNOWN WEATHER":"WEATHER DATA LIVE";$("weather-note").textContent=stale?ageText(Number.isFinite(me)?me:received):"";$("stamp").replaceChildren(document.createTextNode("Ώρα μοντέλου "+clocktext(c.time)+" · Ανάκτηση "+new Intl.DateTimeFormat("el-GR",{timeZone:"Europe/Athens",hour:"2-digit",minute:"2-digit",day:"numeric",month:"numeric"}).format(new Date(received))+" · "),Object.assign(document.createElement("a"),{href:"https://open-meteo.com/",target:"_blank",rel:"noopener noreferrer",textContent:"Open-Meteo · CC BY 4.0"}))}
 async function updateWeather(force=false){if(busy||Date.now()-lastFetch<(force?60000:TTL))return;busy=true;lastFetch=Date.now();$("refresh").disabled=true;try{const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);let response;try{response=await fetch(endpoint,{signal:controller.signal,cache:"no-store"})}finally{clearTimeout(timeout)}if(!response.ok)throw Error("Weather unavailable");let data=await response.json(),received=Date.now();drawWeather(data,received);try{localStorage.setItem(CACHE,JSON.stringify({data,received}))}catch{} }catch{if(weatherData)drawWeather(weatherData.data,weatherData.received,true);else{$("badge").dataset.state="offline";$("badge-text").textContent="WEATHER OFFLINE";$("condition").textContent="Καιρός μη διαθέσιμος";$("weather-note").textContent="Δεν επινοούμε τιμές. Δοκίμασε ξανά αργότερα."}}finally{busy=false;$("refresh").disabled=false}}
 try{const cached=JSON.parse(localStorage.getItem(CACHE)||"null");if(cached&&Number.isFinite(cached.received)&&Date.now()-cached.received<24*3600000){const age=Date.now()-cached.received;drawWeather(cached.data,cached.received,age>TTL);if(age<TTL)lastFetch=cached.received}}catch{}
 $("refresh").addEventListener("click",()=>{if(Date.now()-lastFetch<60000){$("weather-note").textContent="Νέα ανάκτηση διαθέσιμη σε ένα λεπτό από την προηγούμενη.";return}updateWeather(true)});updateWeather();setInterval(()=>{if(!document.hidden)updateWeather()},TTL);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateWeather()});
